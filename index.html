@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Portafoliz</title>
+
+<!-- Variables de color y estilos generales -->
+<style>
+  :root{
+    --bg: #d87f7f;        /* color principal (rosa/terracota de tus imágenes) */
+    --panel: #f7f7f7;     /* color de los paneles interiores (blanco roto) */
+    --accent: #111;       /* texto principal (negro) */
+    --muted: #000000;        /* texto secundario */
+    --thumb-size: 56px;   /* tamaño de íconos del menú lateral */
+    --gutter: 18px;       /* espacio */
+    --max-width: 1100px;
+  }
+
+  /* Reset ligero */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Arial", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue";
+    background: var(--bg);
+    color:var(--accent);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.35;
+  }
+
+  /* Contenedor principal: espacio para sidebar fijo a la izquierda */
+  .site {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding-left: calc(var(--thumb-size) + 60px); /* deja espacio para mini-menu, se ajusta en mobile */
+    padding-right: 24px;
+    position:relative;
+  }
+
+  /* Header grande como en la imagen */
+  header.portfolio-header{
+    text-align:center;
+    margin: 18px 0;
+  }
+  header .title{
+    font-size: 5.2rem; /* título "PORTAFOLIO" grande */
+    line-height:0.9;
+    font-weight:900;
+    letter-spacing: -4px;
+    margin: 0;
+  }
+
+  /* Sidebar lateral fijo */
+  nav.side-nav{
+    position: fixed;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display:flex;
+    flex-direction:column;
+    gap: 12px;
+    z-index: 60;
+    align-items:center;
+    padding:8px;
+  }
+  nav.side-nav a{
+    display:block;
+    width:var(--thumb-size);
+    height:var(--thumb-size);
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    border: 4px solid var(--panel);
+    background: white;
+    text-decoration:none;
+  }
+  nav.side-nav img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  nav.side-nav a .label{
+    display:none;
+    font-size:0.7rem;
+    text-align:center;
+    margin-top:4px;
+  }
+  /* Tooltip on hover (desktop) */
+  nav.side-nav a:hover{transform: translateY(-3px) scale(1.02); transition: .15s ease}
+  nav.side-nav a:focus{outline:2px solid rgba(0,0,0,.12)}
+
+  /* Main content panels (simulan cajas blancas en la imagen) */
+  main{
+    padding-bottom: 96px;
+  }
+  section.panel{
+    background: rgba(255,255,255,0.95);
+    border: 6px solid rgba(0,0,0,0.06);
+    margin: 8px 0;
+    padding: 14px;
+  }
+  .intro{
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap: 14px;
+    align-items:start;
+  }
+  /* cajas de texto parecidas a las imágenes: contenedores rectangulares con borde */
+  .box{
+    background:var(--panel);
+    padding:12px;
+    border:3px solid rgba(0,0,0,0.08);
+    border-radius:6px;
+  }
+  .box.small{font-size:0.95rem}
+  .box.header{
+    text-align:left;
+    margin-bottom:6px;
+  }
+  .skills{
+    list-style: none;
+    padding-left: 16px;
+    margin: 6px 0 0 0;
+  }
+
+  /* estilo galería: grid de imágenes dentro de la sección */
+  .gallery{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top:12px;
+  }
+  .gallery img{
+    width:100%;
+    height: 220px;
+    object-fit:cover;
+    cursor:pointer;
+    border-radius:6px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.12);
+  }
+
+  /* cajas con imagen vertical grande (como en tu scroll) */
+  .tall {
+    height: 320px;
+    object-fit:cover;
+    width:100%;
+    border-radius:6px;
+  }
+
+  /* estilos específicos para la "Mi historia" (secciones repetibles) */
+  .section-grid{
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:12px;
+    align-items:start;
+  }
+
+  /* Footer / mensaje */
+  .center-note{
+    margin:18px 0;
+    padding:12px;
+    text-align:center;
+    background:var(--panel);
+    border:3px solid rgba(0,0,0,0.06);
+  }
+
+  /* Lightbox (modal carrusel) */
+  .lightbox{
+    position: fixed;
+    inset:0;
+    display:none;
+    background: rgba(0,0,0,0.85);
+    align-items:center;
+    justify-content:center;
+    z-index:120;
+    padding: 24px;
+  }
+  .lightbox.active{display:flex}
+  .lightbox .frame{
+    max-width: 92vw;
+    max-height: 92vh;
+    position:relative;
+  }
+  .lightbox img{
+    display:block;
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius:6px;
+  }
+  .lb-close, .lb-next, .lb-prev{
+    position:absolute;
+    top:8px;
+    background: rgba(255,255,255,0.9);
+    border:none;
+    padding:8px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:700;
+  }
+  .lb-close{ right:8px }
+  .lb-prev{ left: -72px; top:50%; transform: translateY(-50%)}
+  .lb-next{ right: -72px; top:50%; transform: translateY(-50%)}
+
+  /* Mobile: adapta el layout */
+  @media (max-width: 980px){
+    :root{--thumb-size:48px}
+    .site{ padding-left: calc(var(--thumb-size) + 44px); padding-right: 12px; }
+    header .title{ font-size:3.6rem }
+    .intro{ grid-template-columns: 1fr; }
+    .section-grid{ grid-template-columns: 1fr;}
+    .gallery{ grid-template-columns: 1fr 1fr; }
+    nav.side-nav{ left:8px }
+  }
+
+  @media (max-width: 620px){
+    :root{--thumb-size:44px}
+    body{font-size:15px}
+    .site{ padding-left: calc(var(--thumb-size) + 24px); padding-right: 12px; }
+    header .title{ font-size:2.6rem; letter-spacing:-2px }
+    nav.side-nav{
+      left:6px;
+      top:auto;
+      bottom: 10px;
+      transform:none;
+      flex-direction:row;
+      gap:8px;
+      padding:6px;
+      background:transparent;
+    }
+    nav.side-nav a{ width:44px; height:44px; border-radius:8px; border:3px solid var(--panel) }
+    .gallery img{ height:160px }
+    .lightbox .frame{ max-height:85vh }
+  }
+
+  /* pequeños toques estéticos: */
+  h2.section-title{ margin:6px 0 8px 0; font-size:1.4rem; font-weight:700 }
+  .muted{ color:var(--muted) }
+  .small{ font-size:0.9rem }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR: reemplaza las imágenes por tus miniaturas.
+     Estas son las "botones" que llevan a cada sección (fijo). -->
+<nav class="side-nav" aria-label="Navegación secciones">
+  <a href="#sobre-mi" title="Sobre mí"><img src="img/sobremib.png" alt="Sobre mi"></a>
+  <a href="#fotografia" title="Fotografía"><img src="img/fotob.png" alt="Fotografia"></a>
+  <a href="#diseno" title="Diseño"><img src="img/diseñob.png" alt="Diseño"></a>
+  <a href="#tradicional" title="D. tradicional"><img src="img/dibujob.png" alt="Dibujo tradicional"></a>
+  <a href="#ilustracion" title="Ilustración"><img src="img/ilusb.png" alt="Ilustracion"></a>
+</nav>
+
+<!-- CONTENEDOR PRINCIPAL -->
+<div class="site">
+
+  <!-- HEADER -->
+  <header class="portfolio-header">
+    <h1 class="title">PORTAFOLIO</h1>
+    <p class="muted small">"Mi forma de expresar como me siento y convertirlo en arte".</p>
+  </header>
+
+  <main>
+
+    <!-- === SECCION: SOBRE MI (ID = sobre-mi) === -->
+    <section id="sobre-mi" class="panel" aria-labelledby="titulo-sobre">
+      <h2 id="titulo-sobre" class="section-title">Sobre mí</h2>
+
+      <div class="intro">
+        <div>
+          <div class="box header">
+            <p class="small">Hola soy liz, futura productora multimedia, apasionada por el arte de expresar a través de la imagen y el sonido.</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:12px;">
+            <div class="box small">
+              <p><strong>Mi trabajo:</strong><br> Comunicar y expresar un mensaje mediante contenido audiovisual como el diseño, el arte o el sonido.
+            Parte de este proceso es conocer y entender el mensaje que se desea comunicar para poder expresarlo claramente.</p>
+            </div>
+            <div class="box small">
+              <p><strong>Mi enfoque:</strong><br>Mi enfoque esta en la ilustración y el diseño ya que disfruto mucho su proceso y se me da muy bien, siempre
+            busco la innovación en cada proyecto y ser lo mas fiel posible a cada idea.</p>
+            </div>
+          </div>
+          
+
+          <div class="gallery" style="margin-top:12px;">
+            <!-- IMÁGENES: reemplaza src por tus imágenes; data-section y data-index son usados por el lightbox -->
+            <img src="img/yo.jpeg" alt="foto1" data-section="sobre-mi" data-index="0">
+            <img src="img/sobrem2.png" alt="foto2" data-section="sobre-mi" data-index="1">
+    
+          </div>
+
+        </div>
+
+        <!-- panel derecho con habilidades -->
+        <aside>
+          <div class="box">
+            <h3 style="margin:0 0 8px 0">Habilidades</h3>
+            <ul class="skills small">
+              <li>• Creación de identidad corporativa.</li>
+              <li>• Diseño Web.</li>
+              <li>• Ilustración.</li>
+              <li>• Grabación y edición de video.</li>
+              <li>• Fotografía.</li>
+              <li>• Diseño editorial.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3 style="margin:0 0 8px 0">Mi estilo</h3>
+            <ul class="skills small">
+              <li>Concidero que mi estilo es algo caoitico, durante mi proceso creativo 
+                 veo muchisimas opciones, las junto, las separo, y las rediseño, finalmente lo que mas me gusta 
+                 es mostrar un poco de mi en ccada proyecto.</li>
+             
+            </ul>
+          </div>
+
+          <div class="box" style="margin-top:12px;">
+            <p class="small">En esta página vas a encontrar mis trabajos favoritos y mucho sobre mí, espero que mi trabajo
+                sea de tu agrado y pueda ayudarte a comunicar lo que deseas.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- === SECCION: FOTOGRAFIA === -->
+    <section id="fotografia" class="panel" aria-labelledby="titulo-foto">
+      <h2 id="titulo-foto" class="section-title">Fotografía</h2>
+
+      <div class="section-grid">
+        <div>
+          <div class="box small">
+            <p> La fotografía es un area que no he explorado mucho pero que realmente 
+                disfruto muchisimo.</p>
+          </div>
+
+          <div class="gallery" style="margin-top:12px;">
+            <img src="img/iluaudio.png" alt="f1" data-section="fotografia" data-index="0">
+            <img src="img/fotografia2.jpg" alt="f2" data-section="fotografia" data-index="1">
+            <img src="img/fotografia3.jpg" alt="f3" data-section="fotografia" data-index="2">
+            <img src="img/fot66.jpg" alt="f4" data-section="fotografia" data-index="3">
+          </div>
+        </div>
+
+        <aside>
+          <div class="box">
+            <p class="small muted">Estas son mis favoritas.</p>
+            <img class="tall" src="img/foto77.jpg" alt="destacada">
+            <img class="tall" src="img/fotografia4.jpg" alt="destacada">
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- === SECCION: DISEÑO === -->
+    <section id="diseno" class="panel" aria-labelledby="titulo-diseno">
+      <h2 id="titulo-diseno" class="section-title">Diseño</h2>
+
+      <div class="intro" style="grid-template-columns: 1fr 360px;">
+        <div>
+          <div class="box small">
+            <p>Aquí te muestro algunos de mis proyectos de diseño.</p>
+          </div>
+
+          <div class="gallery" style="margin-top:12px;">
+            <img src="img/iludiseño.png" alt="d1" data-section="diseno" data-index="0">
+            <img src="img/diseño1.png" alt="d2" data-section="diseno" data-index="1">
+            <img src="img/diseño2.jpg" alt="d2" data-section="diseno" data-index="1">
+            <img src="img/diseño3.jpg" alt="d2" data-section="diseno" data-index="1">
+          </div>
+        </div>
+
+        <aside>
+          <div class="box">
+            <p class="small">Rol: Diseñadora/ Creadora.</p>
+          </div>
+          <div class="gallery" style="margin-top:12px;">
+            <img src="img/proceso.jpg" alt="d1" data-section="diseno" data-index="0">
+             <img src="img/tradicional3.jpg" alt="d1" data-section="diseno" data-index="0">
+           </div>
+          <div class="box" style="margin-top:12px">
+            <p class="small"> El diseño en general es un area que desde muy pequeña me ha llamado la atención.</p>
+                 <p class="small"> Mi primer acercamiento fue con el diseño de modas, desde nuy chquita me gustaba 
+                    jugar con las prendas, los dibujos y las formas.</p>
+                 <p class="small"> No tengo muchisimos de estos trabajos pero realmente es un 
+                proceso que disfruto hacer.
+            En estos momentos me llama mucho la atención el diseño editorial.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- === SECCION: D. TRADICIONAL === -->
+    <section id="tradicional" class="panel" aria-labelledby="titulo-trad">
+      <h2 id="titulo-trad" class="section-title">D. tradicional</h2>
+
+      <div class="section-grid">
+        <div>
+          <div class="box small">
+            <p>El dibujo tradicional es para ser sincera, casi mi favorito.</p>
+          </div>
+
+          <div class="gallery" style="margin-top:12px;">
+            <img src="img/iludiseño.png" alt="t1" data-section="tradicional" data-index="0">
+            <img src="img/tradicional4.jpg" alt="t2" data-section="tradicional" data-index="1">
+            <img src="img/tradicional1.jpg" alt="t2" data-section="tradicional" data-index="1">
+            <img src="img/tradicional5.jpg" alt="t2" data-section="tradicional" data-index="1">
+          </div>
+        </div>
+
+        <aside>
+            <div class="gallery" style="margin-top:12px;">
+                 <img src="img/tradicional2.jpg" alt="t2" data-section="tradicional" data-index="1">
+                  <img src="img/personajes1.jpg" alt="t2" data-section="tradicional" data-index="1">
+            </div>
+          <div class="box">
+            <p class="small muted">Aunque para mi el dibujo es lo mas hermoso tambien es un proceso que depende mucho de mis sentimientos, trabajar un 
+                boceto y trabajar algo directo es totalmente diferente.</p>
+                 <p class="small muted">Claro, he de decir que en cuento a tecnica y conocimiento es donde mejor me desarrollo.</p>
+                 <p class="small muted">En cada uno de estos dibujos encontraras un poco de la construcción de mi estilo ya que aquí fue donde empezo todo.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- === SECCION: ILUSTRACION === -->
+    <section id="ilustracion" class="panel" aria-labelledby="titulo-ilus">
+      <h2 id="titulo-ilus" class="section-title">Ilustración</h2>
+
+      <div class="intro">
+        <div>
+          <div class="box small">
+            <p>La ilustraccón digital es algo nuevo para mi, pero ultimamnete no la he soltado.</p>
+          </div>
+
+          <div class="gallery" style="margin-top:12px;">
+            <img src="img/iluilu.png" alt="i1" data-section="ilustracion" data-index="0">
+            <img src="img/fondos1.png" alt="i2" data-section="ilustracion" data-index="1">
+            <img src="img/fondos2.png" alt="i3" data-section="ilustracion" data-index="2">
+            <img src="img/fonodos6.png" alt="i3" data-section="ilustracion" data-index="2">
+          
+          </div>
+        </div>
+
+        <aside>
+          <div class="box">
+            <div class="gallery" style="margin-top:12px;">
+                <img src="img/fondos3.png" alt="i3" data-section="ilustracion" data-index="2">
+             <img src="img/fondos4.png" alt="i3" data-section="ilustracion" data-index="2">
+            </div>
+            <p class="small">Concidero que es mi fuerte y la mejor manera de representar ideas.</p>
+           <div class="gallery" style="margin-top:12px;">
+                <img src="img/fondo5.png" alt="i3" data-section="ilustracion" data-index="2">
+             <img src="img/otrssss.png" alt="i3" data-section="ilustracion" data-index="2">
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- === SECCION: AUDIOVISUAL === -->
+   
+   
+
+    <div class="center-note small muted">
+      <p>Muchas gracias por tu visita, espero que hayas disfrutado el recorrido.</p>
+    </div>
+
+  </main>
+
+</div>
+
+<!-- LIGHTBOX / CARRUSEL -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Visor de imágenes">
+  <div class="frame" role="document">
+    <button class="lb-close" aria-label="Cerrar (esc)">✕</button>
+    <button class="lb-prev" aria-label="Anterior (←)">&larr;</button>
+    <button class="lb-next" aria-label="Siguiente (→)">&rarr;</button>
+    <img id="lb-img" src="" alt="">
+    <div style="color:white; margin-top:8px; text-align:center" id="lb-caption"></div>
+  </div>
+</div>
+
+<!-- SCRIPTS: interactividad -->
+<script>
+/*
+  INSTRUCCIONES IMPORTANTES:
+  - Para cambiar las imágenes por tus propias imágenes, reemplaza los src de los <img> dentro de .gallery.
+  - Cada <img> debe tener atributos:
+      data-section="nombre-de-seccion"   (ej. "fotografia")
+      data-index="0" (índice dentro de esa sección, opcional pero usado para referencia)
+  - Si quieres más imágenes en una sección, añade más <img> con el mismo data-section.
+*/
+
+/* ========== Smooth scroll para enlaces del sidebar ========== */
+document.querySelectorAll('nav.side-nav a').forEach(a=>{
+  a.addEventListener('click', function(e){
+    // enlace por hash
+    const href = a.getAttribute('href');
+    if(href && href.startsWith('#')){
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if(target){
+        target.scrollIntoView({behavior:'smooth', block:'start'});
+        // para accesibilidad: focus al target
+        setTimeout(()=>{ target.setAttribute('tabindex','-1'); target.focus(); }, 600);
+      }
+    }
+  });
+});
+
+/* ========== Lightbox / Carrusel (funciona para todas las galerías) ========== */
+const lightbox = document.getElementById('lightbox');
+const lbImg = document.getElementById('lb-img');
+const lbCaption = document.getElementById('lb-caption');
+const btnClose = document.querySelector('.lb-close');
+const btnNext = document.querySelector('.lb-next');
+const btnPrev = document.querySelector('.lb-prev');
+
+/* Recolectamos todas las imágenes organizadas por sección */
+const imagesBySection = {};
+document.querySelectorAll('.gallery img').forEach(img=>{
+  const sec = img.dataset.section || 'default';
+  if(!imagesBySection[sec]) imagesBySection[sec] = [];
+  imagesBySection[sec].push(img);
+});
+
+/* Estado actual del lightbox */
+let lbState = {
+  section: null,
+  index: 0
+};
+
+function openLightbox(section, index){
+  const list = imagesBySection[section];
+  if(!list || !list[index]) return;
+  lbState.section = section;
+  lbState.index = index;
+  const src = list[index].src;
+  const alt = list[index].alt || '';
+  lbImg.src = src;
+  lbImg.alt = alt;
+  lbCaption.textContent = alt || (section + ' - ' + (index+1));
+  lightbox.classList.add('active');
+  lightbox.setAttribute('aria-hidden', 'false');
+  // lock scroll
+  document.body.style.overflow = 'hidden';
+}
+
+/* Navegar siguiente / anterior */
+function showNext(){
+  const list = imagesBySection[lbState.section] || [];
+  lbState.index = (lbState.index + 1) % list.length;
+  openLightbox(lbState.section, lbState.index);
+}
+function showPrev(){
+  const list = imagesBySection[lbState.section] || [];
+  lbState.index = (lbState.index - 1 + list.length) % list.length;
+  openLightbox(lbState.section, lbState.index);
+}
+
+/* Cerrar */
+function closeLightbox(){
+  lightbox.classList.remove('active');
+  lightbox.setAttribute('aria-hidden','true');
+  lbImg.src = '';
+  document.body.style.overflow = '';
+}
+
+/* Click en cualquier imagen de galería abre lightbox */
+document.querySelectorAll('.gallery img').forEach(img=>{
+  img.addEventListener('click', (e)=>{
+    const sec = img.dataset.section || 'default';
+    // calcular índice dentro de la sección
+    const list = imagesBySection[sec];
+    const idx = list.indexOf(img);
+    openLightbox(sec, idx);
+  });
+});
+
+/* Botones */
+btnClose.addEventListener('click', closeLightbox);
+btnNext.addEventListener('click', (e)=>{ e.stopPropagation(); showNext(); });
+btnPrev.addEventListener('click', (e)=>{ e.stopPropagation(); showPrev(); });
+
+/* Cerrar si clic fuera de la imagen */
+lightbox.addEventListener('click', (e)=>{
+  if(e.target === lightbox) closeLightbox();
+});
+
+/* Keyboard support */
+document.addEventListener('keydown', (e)=>{
+  if(lightbox.classList.contains('active')){
+    if(e.key === 'Escape') closeLightbox();
+    if(e.key === 'ArrowRight') showNext();
+    if(e.key === 'ArrowLeft') showPrev();
+  }
+});
+
+/* Mejora: pausa animación al cambiar de imagen (preload) */
+lbImg.addEventListener('load', ()=>{/* placeholder si quisieras animar */});
+
+/* Accessibility: focus trap simple (mantener el foco en el botón cerrar cuando el modal está abierto) */
+btnClose.addEventListener('keydown', (e)=>{
+  if(e.key === 'Tab' && !e.shiftKey){
+    e.preventDefault();
+    btnClose.focus();
+  }
+});
+
+/* OPTIONAL: detecta cuando la ventana se redimensiona y ajusta algunos estilos si es necesario */
+/* (Dejé esto simple para que puedas ampliar según tus necesidades) */
+window.addEventListener('resize', ()=>{
+  // si quieres una reacción particular, agrega aquí.
+});
+</script>
+
+</body>
+</html>
